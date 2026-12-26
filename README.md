@@ -37,6 +37,7 @@ printPdf('<h1>ใบเสร็จรับเงิน</h1>', {
 | ตัวเลือก | ค่าเริ่มต้น | คำอธิบาย |
 |---|---|---|
 | `pdf` | `{}` | ส่งต่อไปยัง [`page.pdf()`](https://github.com/puppeteer/puppeteer/blob/v2.1.1/docs/api.md#pagepdfoptions) ค่าเริ่มต้นคือ `format: 'A4'`, `printBackground: true`, `preferCSSPageSize: true` ใส่ `path` เพื่อบันทึกไฟล์ หรือไม่ใส่เพื่อรับแค่ Buffer |
+| `waitUntil` | `'networkidle0'` | รอถึงเมื่อไรก่อนพิมพ์ `'networkidle0'` รอจนไม่มีการโหลดเครือข่าย 500 ms (ปลอดภัยกับเทมเพลตที่ใช้ JavaScript ดึงข้อมูล) ส่วน `'load'` เร็วกว่ามาก (~2 วินาทีเหลือ ~0.1 วินาทีต่อไฟล์) เหมาะกับ HTML ที่รูปและฟอนต์อยู่ในหน้าแล้ว |
 | `timeout` | `30000` | เวลารอโหลด HTML รูป และฟอนต์ (มิลลิวินาที) ใช้ `0` เพื่อรอไม่จำกัด |
 | `args` | `[]` | อาร์กิวเมนต์เพิ่มเติมของ Chromium เช่น `['--no-sandbox']` |
 | `executablePath` | `executablePath()` | พาธของ Chromium ที่จะใช้ |
@@ -44,6 +45,26 @@ printPdf('<h1>ใบเสร็จรับเงิน</h1>', {
 หมายเหตุ
 - CSS `@page` มีผลก่อน `format` เพราะเปิด `preferCSSPageSize` ไว้
 - ใช้ URL แบบเต็ม หรือฝังรูปและฟอนต์ไว้ใน HTML (เช่น data URI) เพราะหน้าไม่มี base URL
+
+### `createPrinter(options?)` → `Promise<{ print, close }>`
+
+เปิด Chromium ครั้งเดียวแล้วพิมพ์ได้หลายไฟล์ เหมาะกับงาน batch หรือ server ที่พิมพ์บ่อย รับตัวเลือกเดียวกับ `printPdf` เป็นค่าเริ่มต้น และ `print()` แต่ละครั้งส่งตัวเลือกทับได้ เรียก `print()` พร้อมกันหลายไฟล์ได้ เพราะแต่ละไฟล์ใช้แท็บของตัวเอง
+
+```js
+const { createPrinter } = require('chromium-custom-pdf')
+
+async function main() {
+  const printer = await createPrinter({ waitUntil: 'load' })
+  try {
+    for (const [i, html] of documents.entries())
+      await printer.print(html, { pdf: { path: `doc-${i}.pdf` } })
+  } finally {
+    await printer.close()
+  }
+}
+```
+
+อย่าลืมเรียก `close()` เมื่อเลิกใช้ ไม่อย่างนั้นโปรเซส Chromium จะค้างอยู่
 
 ### `executablePath()` → `string`
 
