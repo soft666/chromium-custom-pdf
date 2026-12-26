@@ -16,5 +16,12 @@
   },
   "bin": {
     "install-chromium80": "setup.js"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "26.x",
+      "onFail": "warn"
+    }
   }
 }

@@ -4,7 +4,7 @@
 
 ## ทดสอบจากซอร์สโค้ด
 
-รันในโฟลเดอร์โปรเจกต์ด้วย Node.js 24 และ npm
+รันในโฟลเดอร์โปรเจกต์ด้วย Node.js 26 และ npm หากใช้ nvm ให้รัน `nvm install 26` และ `nvm use 26` ก่อนเริ่ม
 
 ```sh
 npm ci
@@ -30,7 +30,7 @@ npx install-chromium80
 
 | ระบบ | ไฟล์ที่ใช้ | ผลทดสอบ |
 |---|---|---|
-| Linux x64 | Headless Shell จาก chrome-aws-lambda@2.1.1 ดาวน์โหลด 43.2 MB ติดตั้ง 138.4 MB ใช้ curl, tar และไลบรารีระบบ Chromium | ทดสอบ Node.js 24 บน Linux แบบแยกที่ต้องปิด sandbox เฉพาะการทดสอบ |
+| Linux x64 | Headless Shell จาก chrome-aws-lambda@2.1.1 ดาวน์โหลด 43.2 MB ติดตั้ง 138.4 MB ใช้ curl, tar และไลบรารีระบบ Chromium | ทดสอบ Node.js 26.15.1 บน Linux แบบแยกที่ต้องปิด sandbox เฉพาะการทดสอบ |
 | Windows x64 | Chromium snapshot จาก Google ใช้ curl.exe และ tar.exe ของ Windows ตัด interactive_ui_tests.exe ในโฟลเดอร์ชั่วคราว เหลือประมาณ 192.8 MB | ตรวจ ZIP และชนิดไฟล์ ยังไม่ได้รันจริง |
 | macOS Intel และ Apple Silicon | Chromium snapshot จาก Google ใช้ curl และ ditto เก็บแอปครบประมาณ 277.8 MB รุ่น Apple Silicon ต้องมี Rosetta 2 | ตรวจ ZIP และชนิดไฟล์ ยังไม่ได้รันจริง |
 
