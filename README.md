@@ -1,62 +1,120 @@
-# chromium-custom-pdf 1.1.0
+# chromium-custom-pdf
 
-แปลง HTML ที่เชื่อถือได้เป็น PDF ด้วย Puppeteer Core 2.1.1 และ Chromium 80.0.3987.0 revision 722234 สำหรับระบบเก่า เบราว์เซอร์รุ่นนี้มีช่องโหว่ ควรเปิด sandbox รันด้วยบัญชีที่ไม่ใช่ root และแยกระบบที่ใช้พิมพ์ออกจากเครือข่ายภายในและข้อมูลลับ ห้ามรับ HTML, URL, args หรือพาธไฟล์จากผู้ใช้โดยตรง
+แปลง HTML เป็น PDF ด้วย [Puppeteer Core](https://github.com/puppeteer/puppeteer) 2.1.1 และ Chromium 80 (80.0.3987.0, revision 722234) สำหรับระบบเก่าที่ต้องการผลพิมพ์เหมือน Chromium 80 ทุกประการ
 
-## ติดตั้งจาก npm เมื่อเผยแพร่แล้ว
+> [!WARNING]
+> Chromium 80 เป็นรุ่นเก่าที่มีช่องโหว่ที่รู้จักแล้ว ใช้กับ **HTML ที่เชื่อถือได้เท่านั้น**
+> - ห้ามส่ง HTML, URL, `args` หรือพาธไฟล์ที่มาจากผู้ใช้เข้ามาโดยตรง
+> - เปิด sandbox และรันด้วยบัญชีที่ไม่ใช่ root
+> - แยกเครื่องที่ใช้พิมพ์ออกจากเครือข่ายภายในและข้อมูลลับ
+
+## เริ่มต้นใช้งาน
+
+ต้องใช้ Node.js 26 (มี `.nvmrc` ให้ใช้ `nvm use`)
 
 ```sh
 npm install chromium-custom-pdf
 npx install-chromium80
 ```
 
-รันคำสั่งติดตั้งเบราว์เซอร์ด้วยบัญชีเดียวกับที่ใช้พิมพ์ หากมี Chromium 80 อยู่แล้ว ให้ตั้ง CHROME80_PATH เป็นพาธเต็มของไฟล์โปรแกรมและข้ามคำสั่งที่สอง
+รัน `npx install-chromium80` ด้วยบัญชีเดียวกับที่จะใช้พิมพ์ เพราะเบราว์เซอร์ถูกเก็บไว้ใน `~/.cache/chromium80-pdf` ของบัญชีนั้น ถ้ามี Chromium 80 อยู่แล้ว ข้ามคำสั่งนี้แล้วตั้ง `CHROME80_PATH` แทน
 
-## ทดสอบจากซอร์สโค้ด
+```js
+const { printPdf } = require('chromium-custom-pdf')
 
-รันในโฟลเดอร์โปรเจกต์ด้วย Node.js 26 และ npm หากใช้ nvm ให้รัน `nvm install 26` และ `nvm use 26` ก่อนเริ่ม
-
-```sh
-npm ci
-node setup.js
-npm test
-npm pack
+printPdf('<h1>ใบเสร็จรับเงิน</h1>', {
+  pdf: { path: 'receipt.pdf' }
+}).then(buffer => console.log(buffer.length)) // Buffer ของไฟล์ PDF
+  .catch(console.error)
 ```
 
-หากรันเป็น root เช่นใน Docker หรือ CI ให้ใช้ `npm test -- --no-sandbox` เพราะ Chromium ไม่ยอมเปิด sandbox ภายใต้ root
+## API
 
-คำสั่งทดสอบสร้าง sample.pdf และตรวจว่าเนื้อหาไฟล์ตรงกับ Buffer ส่วน npm pack สร้างแพ็กเกจสำหรับติดตั้งในโปรเจกต์อื่น
+### `printPdf(html, options?)` → `Promise<Buffer>`
 
-รุ่นนี้ใช้ Chromium ที่คอมไพล์ไว้แล้ว ตัวติดตั้งดาวน์โหลดเฉพาะรุ่นที่เหมาะกับระบบ การตัดส่วนประกอบเพิ่มเติมตอนคอมไพล์ยังเป็นแผนในอนาคต
+เปิด Chromium ใหม่ทุกครั้ง โหลด HTML รอจนเครือข่ายว่างและฟอนต์โหลดเสร็จ พิมพ์ PDF แล้วปิดเบราว์เซอร์ ถ้าเวอร์ชันเบราว์เซอร์ไม่ใช่ Chrome 80 จะโยน error
 
-## ติดตั้งจากไฟล์แพ็กเกจ
+| ตัวเลือก | ค่าเริ่มต้น | คำอธิบาย |
+|---|---|---|
+| `pdf` | `{}` | ส่งต่อไปยัง [`page.pdf()`](https://github.com/puppeteer/puppeteer/blob/v2.1.1/docs/api.md#pagepdfoptions) ค่าเริ่มต้นคือ `format: 'A4'`, `printBackground: true`, `preferCSSPageSize: true` ใส่ `path` เพื่อบันทึกไฟล์ หรือไม่ใส่เพื่อรับแค่ Buffer |
+| `timeout` | `30000` | เวลารอโหลด HTML รูป และฟอนต์ (มิลลิวินาที) ใช้ `0` เพื่อรอไม่จำกัด |
+| `args` | `[]` | อาร์กิวเมนต์เพิ่มเติมของ Chromium เช่น `['--no-sandbox']` |
+| `executablePath` | `executablePath()` | พาธของ Chromium ที่จะใช้ |
 
-วางไฟล์ .tgz ในโปรเจกต์ Node.js แล้วรันด้วยบัญชีเดียวกับที่ใช้พิมพ์
+หมายเหตุ
+- CSS `@page` มีผลก่อน `format` เพราะเปิด `preferCSSPageSize` ไว้
+- ใช้ URL แบบเต็ม หรือฝังรูปและฟอนต์ไว้ใน HTML (เช่น data URI) เพราะหน้าไม่มี base URL
+
+### `executablePath()` → `string`
+
+คืนพาธของ Chromium 80 ที่แพ็กเกจจะใช้ ใช้ได้เมื่อต้องการเรียก Puppeteer เอง:
+
+```js
+const puppeteer = require('puppeteer-core')
+const { executablePath } = require('chromium-custom-pdf')
+puppeteer.launch({ executablePath: executablePath(), headless: true }).then(async browser => {
+  // ...
+  await browser.close()
+})
+```
+
+## ตัวแปรสภาพแวดล้อม
+
+| ตัวแปร | ความหมาย |
+|---|---|
+| `CHROME80_PATH` | พาธเต็มของ Chromium 80 ที่มีอยู่แล้ว ถ้าตั้งไว้จะไม่ใช้เบราว์เซอร์ที่ดาวน์โหลด |
+| `CHROME80_VARIANT` | Linux เท่านั้น: `slim` (ค่าเริ่มต้น) หรือ `full` ต้องตั้งให้ตรงกันทั้งตอนติดตั้งและตอนรัน |
+
+## ระบบที่รองรับ
+
+ตัวติดตั้งตรวจ SHA-256 ก่อนแตกไฟล์ทุกครั้ง และเก็บเบราว์เซอร์แยกตามรุ่นใน `~/.cache/chromium80-pdf`
+
+| ระบบ | ที่มาของเบราว์เซอร์ | ขนาด | สถานะ |
+|---|---|---|---|
+| Linux x64 (`slim`) | Headless Shell จาก `chrome-aws-lambda@2.1.1` | ดาวน์โหลด 43.2 MB, ติดตั้ง 138.4 MB | ทดสอบรันจริงแล้ว |
+| Linux x64 (`full`) | Chromium snapshot จาก Google | — | ต้องมี `unzip` |
+| Windows x64 | Chromium snapshot จาก Google (ตัด `interactive_ui_tests.exe` ออก) | ประมาณ 192.8 MB | ตรวจไฟล์แล้ว ยังไม่ได้รันจริง |
+| macOS Intel / Apple Silicon | Chromium snapshot จาก Google | ประมาณ 277.8 MB | ตรวจไฟล์แล้ว ยังไม่ได้รันจริง, Apple Silicon ต้องมี Rosetta 2 |
+
+เครื่องมือที่ตัวติดตั้งต้องใช้: `curl` และ `tar` (Windows ใช้ `curl.exe` และ `tar.exe` ที่มากับระบบ, macOS ใช้ `ditto`) Linux ต้องมีไลบรารีระบบที่ Chromium ต้องการด้วย
+
+Linux รุ่น `slim` ไม่มี SwiftShader ควรทดสอบก่อนถ้าใช้ WebGL หรือกราฟิกซับซ้อน ถ้าต้องการตัวเต็มให้ใช้ `CHROME80_VARIANT=full`
+
+### อัปเกรดจาก 1.0
+
+1.0 ใช้ Chromium ตัวเต็ม (แคช `722234`) ส่วน 1.1 ใช้รุ่น `slim` (แคช `722234-headless`) ระหว่างที่ยังไม่ได้ติดตั้งรุ่น `slim` แพ็กเกจจะใช้ตัวเต็มเดิมต่อไปได้ ตัวติดตั้งไม่ลบแคชเก่า
+
+## ฟอนต์ภาษาไทย
+
+ต้องมีฟอนต์ไทยในระบบ เช่น Noto Sans Thai หรือฝังฟอนต์ไว้ใน HTML มิฉะนั้นจะได้ตัวอักษรเป็นกล่องสี่เหลี่ยม
+
+Chromium 80 อาจฝังฟอนต์ไทยเป็น Type 3 ตัวหนังสือที่แสดงจะถูกต้อง แต่ข้อความที่คัดลอกหรือค้นหาจาก PDF อาจไม่มีวรรณยุกต์บางตัว เช่นการันต์
+
+## พัฒนาและทดสอบ
+
+```sh
+nvm use
+npm ci
+node setup.js
+npm test          # ถ้ารันเป็น root เช่นใน Docker หรือ CI ใช้ npm test -- --no-sandbox
+npm pack          # สร้าง chromium-custom-pdf-<version>.tgz
+```
+
+`npm test` สร้าง `sample.pdf` แล้วตรวจว่าไฟล์ขึ้นต้นด้วย `%PDF-` และตรงกับ Buffer ที่ได้คืนมา
+
+ติดตั้งจากไฟล์แพ็กเกจในโปรเจกต์อื่นได้ด้วย:
 
 ```sh
 npm install ./chromium-custom-pdf-1.1.0.tgz
 npx install-chromium80
 ```
 
-ตัวติดตั้งตรวจ SHA-256 ก่อนแตกไฟล์และเก็บเบราว์เซอร์ใน ~/.cache/chromium80-pdf (ใช้แคชเดิมร่วมกันเพื่อไม่ต้องดาวน์โหลดซ้ำ) แยกตามรุ่น ใช้พื้นที่ชั่วคราวเพิ่มตอนติดตั้ง ต้องมีฟอนต์ไทย เช่น Noto Sans Thai ในระบบหรือฝังฟอนต์ใน HTML
+## แก้ปัญหา
 
-| ระบบ | ไฟล์ที่ใช้ | ผลทดสอบ |
-|---|---|---|
-| Linux x64 | Headless Shell จาก chrome-aws-lambda@2.1.1 ดาวน์โหลด 43.2 MB ติดตั้ง 138.4 MB ใช้ curl, tar และไลบรารีระบบ Chromium | ทดสอบ Node.js 26.15.1 บน Linux แบบแยกที่ต้องปิด sandbox เฉพาะการทดสอบ |
-| Windows x64 | Chromium snapshot จาก Google ใช้ curl.exe และ tar.exe ของ Windows ตัด interactive_ui_tests.exe ในโฟลเดอร์ชั่วคราว เหลือประมาณ 192.8 MB | ตรวจ ZIP และชนิดไฟล์ ยังไม่ได้รันจริง |
-| macOS Intel และ Apple Silicon | Chromium snapshot จาก Google ใช้ curl และ ditto เก็บแอปครบประมาณ 277.8 MB รุ่น Apple Silicon ต้องมี Rosetta 2 | ตรวจ ZIP และชนิดไฟล์ ยังไม่ได้รันจริง |
-
-Linux รุ่นเล็กใช้เฉพาะไฟล์ Chromium ที่แตกจาก chromium.br ไม่มี SwiftShader เพิ่มเติม ควรทดสอบก่อนใช้กับ WebGL หรือกราฟิกซับซ้อน ถ้าต้องใช้ Chromium ตัวเต็มจาก Google ให้ตั้ง CHROME80_VARIANT=full ทั้งตอนติดตั้งและตอนรัน ต้องมี unzip ด้วย รุ่นเต็มใช้แคช 722234 ส่วนรุ่นเล็กใช้ 722234-headless ตัวติดตั้งไม่ลบแคชเดิม หากอัปเกรดจาก 1.0 จะใช้ตัวเต็มเดิมจนกว่าติดตั้งรุ่นเล็กสำเร็จ หากมี Chrome 80 อยู่แล้ว ข้ามคำสั่ง npx และตั้ง CHROME80_PATH เป็นพาธเต็มไปยังไฟล์โปรแกรมได้
-
-## การใช้งาน
-
-```js
-const { printPdf, executablePath } = require('chromium-custom-pdf')
-console.log(executablePath())
-printPdf('<h1>ใบเสร็จรับเงิน</h1>', {
-  pdf: { path: 'receipt.pdf', format: 'A4' }
-}).then(buffer => console.log(buffer.length)).catch(console.error)
-```
-
-ตั้ง timeout (มิลลิวินาที ค่าเริ่มต้น 30000) เพื่อกำหนดเวลารอโหลด HTML รูป และฟอนต์ ใช้ 0 เพื่อรอไม่จำกัด ตัด path ออกเพื่อรับ Buffer อย่างเดียว ตัวเลือก pdf ส่งต่อไปยัง page.pdf() โดย CSS @page มีผลก่อน format ตามค่าเริ่มต้น ใช้ URL แบบเต็มหรือฝังรูปและฟอนต์ใน HTML หากใช้ Puppeteer โดยตรง ให้ส่ง executablePath() เป็นค่า executablePath ใน launch และตั้ง headless เป็น true
-
-เปรียบเทียบตัวอย่างภาษาไทยสองหน้าที่มีตาราง สีพื้น SVG และ JavaScript บน Linux x64 แล้ว ข้อความที่สกัดได้และภาพที่แปลงจาก PDF ที่ 144 DPI ตรงกันทั้งสองหน้า ควรตรวจเทมเพลตและฟอนต์จริงก่อนเปลี่ยนระบบ
+| อาการ | สาเหตุและวิธีแก้ |
+|---|---|
+| `Running as root without --no-sandbox is not supported` | รันด้วยบัญชีที่ไม่ใช่ root หรือส่ง `args: ['--no-sandbox']` ในสภาพแวดล้อมที่แยกไว้แล้วเท่านั้น |
+| `Expected Chromium 80, got ...` | `CHROME80_PATH` หรือ `executablePath` ชี้ไปที่เบราว์เซอร์รุ่นอื่น |
+| `Unsupported platform` | ระบบไม่อยู่ในตาราง ตั้ง `CHROME80_PATH` เป็น Chromium 80 ที่หามาเอง |
+| `Invalid Chromium archive checksum` | ไฟล์ดาวน์โหลดไม่สมบูรณ์หรือถูกแก้ไข ลองรันตัวติดตั้งใหม่ |
+| `TimeoutError` | รูปหรือฟอนต์โหลดไม่ทันเวลา เพิ่ม `timeout` หรือฝังทรัพยากรไว้ใน HTML |
