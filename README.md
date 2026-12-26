@@ -22,6 +22,8 @@ npm test
 npm pack
 ```
 
+หากรันเป็น root เช่นใน Docker หรือ CI ให้ใช้ `npm test -- --no-sandbox` เพราะ Chromium ไม่ยอมเปิด sandbox ภายใต้ root
+
 คำสั่งทดสอบสร้าง sample.pdf และตรวจว่าเนื้อหาไฟล์ตรงกับ Buffer ส่วน npm pack สร้างแพ็กเกจสำหรับติดตั้งในโปรเจกต์อื่น
 
 รุ่นนี้ใช้ Chromium ที่คอมไพล์ไว้แล้ว ตัวติดตั้งดาวน์โหลดเฉพาะรุ่นที่เหมาะกับระบบ การตัดส่วนประกอบเพิ่มเติมตอนคอมไพล์ยังเป็นแผนในอนาคต
@@ -55,6 +57,6 @@ printPdf('<h1>ใบเสร็จรับเงิน</h1>', {
 }).then(buffer => console.log(buffer.length)).catch(console.error)
 ```
 
-ตัด path ออกเพื่อรับ Buffer อย่างเดียว ตัวเลือก pdf ส่งต่อไปยัง page.pdf() โดย CSS @page มีผลก่อน format ตามค่าเริ่มต้น ใช้ URL แบบเต็มหรือฝังรูปและฟอนต์ใน HTML หากใช้ Puppeteer โดยตรง ให้ส่ง executablePath() เป็นค่า executablePath ใน launch และตั้ง headless เป็น true
+ตั้ง timeout (มิลลิวินาที ค่าเริ่มต้น 30000) เพื่อกำหนดเวลารอโหลด HTML รูป และฟอนต์ ใช้ 0 เพื่อรอไม่จำกัด ตัด path ออกเพื่อรับ Buffer อย่างเดียว ตัวเลือก pdf ส่งต่อไปยัง page.pdf() โดย CSS @page มีผลก่อน format ตามค่าเริ่มต้น ใช้ URL แบบเต็มหรือฝังรูปและฟอนต์ใน HTML หากใช้ Puppeteer โดยตรง ให้ส่ง executablePath() เป็นค่า executablePath ใน launch และตั้ง headless เป็น true
 
 เปรียบเทียบตัวอย่างภาษาไทยสองหน้าที่มีตาราง สีพื้น SVG และ JavaScript บน Linux x64 แล้ว ข้อความที่สกัดได้และภาพที่แปลงจาก PDF ที่ 144 DPI ตรงกันทั้งสองหน้า ควรตรวจเทมเพลตและฟอนต์จริงก่อนเปลี่ยนระบบ

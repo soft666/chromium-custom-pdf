@@ -38,6 +38,8 @@ async function install() {
       run('unzip',['-q',archive],{cwd})
     }
     fs.accessSync(binary,fs.constants.X_OK)
+    // Remove a broken or partial install (e.g. binary missing, Chromium-created locales/) so rename can succeed.
+    fs.rmSync(spec.target,{recursive:true,force:true})
     fs.renameSync(folder,spec.target)
     return spec.executable
   } finally {
