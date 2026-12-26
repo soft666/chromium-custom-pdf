@@ -1,0 +1,8 @@
+node_modules/
+*.tgz
+sample.pdf
+.env
+.env.*
+.npmrc
+*.log
+.DS_Store
