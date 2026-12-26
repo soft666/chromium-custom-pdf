@@ -23,5 +23,14 @@
       "version": "26.x",
       "onFail": "warn"
     }
+  },
+  "description": "Render trusted HTML to PDF with Puppeteer and Chromium 80 for legacy applications.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/soft666/chromium-custom-pdf.git"
+  },
+  "homepage": "https://github.com/soft666/chromium-custom-pdf#readme",
+  "bugs": {
+    "url": "https://github.com/soft666/chromium-custom-pdf/issues"
   }
 }
