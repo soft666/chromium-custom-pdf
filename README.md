@@ -96,12 +96,14 @@ puppeteer.launch({ executablePath: executablePath(), headless: true }).then(asyn
 | ระบบ | ที่มาของเบราว์เซอร์ | ดาวน์โหลด / ติดตั้ง | สถานะ |
 |---|---|---|---|
 | Linux x64 (`slim`) | Headless Shell 92.0.4512.0 จาก `chrome-aws-lambda@10.1.0` | 49.5 MB / 153.3 MB | ทดสอบรันจริงแล้ว |
-| Linux x64 (`full`) | Chromium snapshot 92.0.4506.0 (revision 882387) จาก Google | 145.3 MB / 411.2 MB | ทดสอบรันจริงแล้ว ต้องมี `unzip` |
+| Linux x64 (`full`) | Chromium snapshot 92.0.4506.0 (revision 882387) จาก Google | 145.3 MB / 246.4 MB | ทดสอบรันจริงแล้ว ต้องมี `unzip` |
 | Windows x64 | Chromium snapshot revision 882387 จาก Google (ตัด `interactive_ui_tests.exe` ออก) | 177.5 MB / 233.2 MB | ตรวจไฟล์แล้ว ยังไม่ได้รันจริง |
 | macOS Apple Silicon | Chromium snapshot revision 882387 จาก Google | 116.2 MB / 258.8 MB | ตรวจไฟล์แล้ว ยังไม่ได้รันจริง รันแบบ native ไม่ต้องใช้ Rosetta 2 |
 | macOS Intel | Chromium snapshot revision 882384 จาก Google (ไม่มี build ของ 882387) | 119.0 MB / 258.9 MB | ตรวจไฟล์แล้ว ยังไม่ได้รันจริง |
 
 เครื่องมือที่ตัวติดตั้งต้องใช้: `curl` และ `tar` (Windows ใช้ `curl.exe` และ `tar.exe` ที่มากับระบบ, macOS ใช้ `ditto`) Linux ต้องมีไลบรารีระบบที่ Chromium ต้องการด้วย
+
+Linux รุ่น `full` ตัดไฟล์ที่การพิมพ์ PDF ไม่ได้ใช้ออกตอนติดตั้ง ได้แก่ ภาษา UI อื่นนอกจาก `en-US` และ `th`, Native Client, ClearKey และ `*.pak.info` แล้ว `strip` สัญลักษณ์ debug ออกจากไฟล์ `chrome` ถ้าในเครื่องไม่มี `strip` จะข้ามขั้นนี้ และขนาดติดตั้งจะเป็น 337.1 MB ผลพิมพ์เหมือนกับตัวที่ไม่ได้ตัดทุกพิกเซล ทั้งเมื่อเครื่องตั้งภาษาเป็นไทย อังกฤษ และญี่ปุ่น
 
 Linux รุ่น `slim` ไม่มี SwiftShader ควรทดสอบก่อนถ้าใช้ WebGL หรือกราฟิกซับซ้อน ถ้าต้องการตัวเต็มให้ใช้ `CHROMIUM_VARIANT=full`
 
