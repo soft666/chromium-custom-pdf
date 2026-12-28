@@ -1,9 +1,10 @@
 {
   "name": "chromium-custom-pdf",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "main": "index.js",
   "files": [
     "index.js",
+    "compat80.js",
     "test.js",
     "setup.js",
     "runtime.js"
@@ -15,6 +16,7 @@
     "puppeteer-core": "2.1.1"
   },
   "bin": {
+    "install-chromium": "setup.js",
     "install-chromium80": "setup.js"
   },
   "devEngines": {
@@ -24,7 +26,7 @@
       "onFail": "warn"
     }
   },
-  "description": "Render trusted HTML to PDF with Puppeteer and Chromium 80 for legacy applications.",
+  "description": "Render trusted HTML to PDF with Puppeteer and Chromium 92, laid out like Chromium 80 for legacy applications.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/soft666/chromium-custom-pdf.git"
