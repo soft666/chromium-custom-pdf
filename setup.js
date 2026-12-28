@@ -9,8 +9,6 @@ const {cache, runtime} = require('./runtime')
 
 async function install() {
   const spec = runtime()
-  if (process.platform === 'darwin' && process.arch === 'arm64')
-    console.warn('Chromium 80 is Intel-only. Rosetta 2 is required.')
   if (fs.existsSync(spec.executable)) return spec.executable
   fs.mkdirSync(cache, {recursive:true})
   const cwd = fs.mkdtempSync(path.join(cache, 'download-'))
