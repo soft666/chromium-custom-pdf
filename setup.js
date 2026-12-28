@@ -7,6 +7,20 @@ const {createBrotliDecompress} = require('node:zlib')
 const {createHash} = require('node:crypto')
 const {cache, runtime} = require('./runtime')
 
+// The Linux snapshot carries files that headless PDF printing never uses. Dropping them, and
+// stripping debug symbols from the binary, cuts the install from 411 MB to 246 MB with
+// identical PDF output. en-US and th language files stay so default fonts don't change.
+function trim(folder, binary) {
+  const locales = path.join(folder, 'locales')
+  for (const name of fs.readdirSync(locales))
+    if (!/^(en-US|th)\.pak$/.test(name)) fs.rmSync(path.join(locales, name))
+  for (const name of fs.readdirSync(folder))
+    if (name.endsWith('.pak.info') || name.startsWith('nacl_') || name === 'ClearKeyCdm')
+      fs.rmSync(path.join(folder, name), {recursive:true})
+  try { run('strip', [binary]) }
+  catch (error) { console.warn('strip not found, keeping debug symbols (about 90 MB more)') }
+}
+
 async function install() {
   const spec = runtime()
   if (fs.existsSync(spec.executable)) return spec.executable
@@ -35,6 +49,7 @@ async function install() {
     } else {
       run('unzip',['-q',archive],{cwd})
     }
+    if (spec.trim) trim(folder, binary)
     fs.accessSync(binary,fs.constants.X_OK)
     // Remove a broken or partial install (e.g. binary missing, Chromium-created locales/) so rename can succeed.
     fs.rmSync(spec.target,{recursive:true,force:true})

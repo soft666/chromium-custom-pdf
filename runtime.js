@@ -17,7 +17,7 @@ function runtime(platform = process.platform, arch = process.arch, variant = env
       }
     } else if (variant === 'full') {
       spec = {
-        dir: '882387', file: 'chrome', folder: 'chrome-linux',
+        dir: '882387-trimmed', file: 'chrome', folder: 'chrome-linux', trim: true,
         url: snapshots + 'Linux_x64/882387/chrome-linux.zip',
         sha256: 'b713c7c06b9048f83ea981468fe161fcfa2f03302d4b5fe102984cde39b47a10'
       }
